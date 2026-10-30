@@ -9,6 +9,9 @@ xcuserdata/
 *.xcscmblueprint
 *.xccheckout
 
+# opencode workspace (63 MB of node_modules)
+.opencode/
+
 # Secrets — API keys never get committed
 Secrets.xcconfig
 .env
