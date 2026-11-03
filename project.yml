@@ -1,0 +1,41 @@
+name: Yesman
+options:
+  bundleIdPrefix: com.hlibkyba
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+
+configs:
+  Debug: debug
+  Release: release
+
+targets:
+  Yesman:
+    type: application
+    platform: iOS
+    sources: [Yesman]
+    configFiles:
+      Debug: Config/Secrets.xcconfig
+      Release: Config/Secrets.xcconfig
+    info:
+      path: Yesman/Info.plist
+      properties:
+        CFBundleDisplayName: yesman
+        JEVAPIKey: $(JEV_API_KEY)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hlibkyba.yesman
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+schemes:
+  Yesman:
+    build:
+      targets:
+        Yesman: all
+    run:
+      config: Debug

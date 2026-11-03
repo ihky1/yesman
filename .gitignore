@@ -16,3 +16,20 @@ xcuserdata/
 Secrets.xcconfig
 .env
 .env.*
+
+# Probe output
+eval/results/
+
+# XcodeGen output
+Yesman.xcodeproj/
+Yesman/Info.plist
+
+# Figma design repo (separate clone, not tracked here)
+figma-design/
+
+# CodeGraph local index
+.codegraph/
+
+# Python
+__pycache__/
+*.pyc
