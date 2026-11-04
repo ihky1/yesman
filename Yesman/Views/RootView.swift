@@ -66,12 +66,12 @@ struct RootView: View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            VerdictCore(tint: tint, isAsking: isAsking)
+            VerdictCore(tint: tint, isAsking: isAsking, isRevealed: active != nil && !isAsking)
                 .frame(width: 400, height: 400)
                 .opacity(orbOpacity)
                 .blur(radius: orbBlur)
                 .scaleEffect(orbScale)
-                .offset(y: active != nil ? -24 : (isFieldFocused ? -24 : 0))
+                .offset(y: active != nil ? -80 : (isFieldFocused ? -24 : 0))
                 .animation(.easeInOut(duration: 0.7), value: tint)
                 .animation(.easeInOut(duration: 0.4), value: active?.id)
 
@@ -121,6 +121,10 @@ struct RootView: View {
                 situation = "Two offers on the table, both fine."
                 question = "which one"
                 await submit()
+            } else if arguments.contains("-asking") {
+                situation = "Two offers on the table, both fine."
+                question = "which one"
+                isAsking = true
             } else if arguments.contains("-menu") {
                 menuOpen = true
             } else if arguments.contains("-history") {
@@ -133,21 +137,21 @@ struct RootView: View {
     }
 
     private var orbOpacity: Double {
-        if screen != nil { return 0.1 }
-        if active != nil { return 0.35 }
+        if screen != nil || customOpen { return 0.05 }
+        if active != nil { return 0.95 }
         if isFieldFocused { return 0.7 }
         return 1
     }
 
     private var orbBlur: CGFloat {
-        if screen != nil { return 12 }
-        if active != nil { return 40 }
+        if screen != nil || customOpen { return 20 }
+        if active != nil { return 0 }
         return 0
     }
 
     private var orbScale: CGFloat {
-        if screen != nil { return 0.9 }
-        if active != nil { return 1.1 }
+        if screen != nil || customOpen { return 0.9 }
+        if active != nil { return 0.75 }
         if isFieldFocused { return 0.9 }
         return 1
     }

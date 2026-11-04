@@ -83,7 +83,7 @@ struct HistoryScreen: View {
                                 .padding(.horizontal, 20)
                                 .frame(height: 72)
                                 .frame(maxWidth: .infinity)
-                                .glass(.surface, radius: 20, tint: .idle)
+                                .glass(.surface, radius: 20, tint: .neutral)
                             }
                             .buttonStyle(.plain)
                         }
@@ -125,7 +125,7 @@ struct StoreScreen: View {
                 }
                 .padding(.horizontal, 20)
                 .frame(height: 56)
-                .glass(.surface, radius: 20, tint: .idle)
+                .glass(.surface, radius: 20, tint: .neutral)
 
                 Button {
                     Quota.unlock()
@@ -137,8 +137,8 @@ struct StoreScreen: View {
                         .foregroundStyle(.white.opacity(0.92))
                         .frame(maxWidth: .infinity)
                         .frame(height: 48)
-                        .glass(.button, radius: 24, tint: .idle)
-                        .orbGlow(.idle, radius: 18)
+                        .glass(.button, radius: 24, tint: .neutral)
+                        .orbGlow(.neutral, radius: 18)
                 }
                 .buttonStyle(PressScale())
                 .disabled(unlocked)
@@ -157,7 +157,7 @@ struct StoreScreen: View {
                         .foregroundStyle(.white.opacity(0.6))
                         .frame(maxWidth: .infinity)
                         .frame(height: 48)
-                        .glass(.button, radius: 20, tint: .idle)
+                        .glass(.button, radius: 20, tint: .neutral)
                 }
                 .buttonStyle(PressScale())
             }
@@ -198,7 +198,7 @@ struct SettingsScreen: View {
                 }
                 .padding(.horizontal, 20)
                 .frame(height: 56)
-                .glass(.surface, radius: 20, tint: .idle)
+                .glass(.surface, radius: 20, tint: .neutral)
 
                 HStack(spacing: 12) {
                     Image(systemName: "number.circle")
@@ -215,7 +215,7 @@ struct SettingsScreen: View {
                 }
                 .padding(.horizontal, 20)
                 .frame(height: 56)
-                .glass(.surface, radius: 20, tint: .idle)
+                .glass(.surface, radius: 20, tint: .neutral)
             }
 
             Spacer()
@@ -283,7 +283,7 @@ struct CustomScreen: View {
                 .foregroundStyle(.white.opacity(0.92))
                 .scrollContentBackground(.hidden)
                 .padding(12)
-                .glass(.surface, radius: 24, tint: .oracle)
+                .glass(.surface, radius: 24, tint: .neutral)
 
             Spacer(minLength: 0)
         }

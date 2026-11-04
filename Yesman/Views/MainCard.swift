@@ -21,36 +21,43 @@ struct MainCard: View {
     }
 
     var body: some View {
-        if isAsking || isAnswered {
-            merged
-        } else {
-            fields
+        Group {
+            if isAsking || isAnswered {
+                merged
+            } else {
+                fields
+            }
+        }
+        .onChange(of: focus) { _, value in
+            isFocused = value != nil
         }
     }
 
     private var merged: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if !situation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Text(situation)
-                    .font(.system(size: 14))
-                    .foregroundStyle(.white.opacity(0.55))
-                    .lineLimit(2)
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                if !situation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Text(situation)
+                        .font(.system(size: 14))
+                        .foregroundStyle(.white.opacity(0.55))
+                        .lineLimit(2)
+                }
+                Text(question)
+                    .font(.system(size: 17))
+                    .foregroundStyle(.white.opacity(0.92))
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Text(question)
-                .font(.system(size: 17))
-                .foregroundStyle(.white.opacity(0.92))
-                .frame(maxWidth: .infinity, alignment: .leading)
+
+            if isAsking {
+                SubmitButton(tint: tint, isEnabled: false, isLoading: true) {}
+            }
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glass(.surface, radius: 28, tint: tint)
-        .overlay(alignment: .bottom) {
-            if isAsking { ScanLine() }
-        }
         .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .onTapGesture { if isAnswered { onReset() } }
-        .onChange(of: focus) { _, value in isFocused = value != nil }
     }
 
     private var fields: some View {
@@ -77,25 +84,7 @@ struct MainCard: View {
                     .submitLabel(.go)
                     .onSubmit { if submittable { onSubmit() } }
 
-                Button(action: onSubmit) {
-                    Image(systemName: "arrow.up")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(submittable ? .white : .white.opacity(0.2))
-                        .frame(width: 36, height: 36)
-                        .background {
-                            if submittable {
-                                Circle()
-                                    .fill(.clear)
-                                    .background(GlassBackground(variant: .button, radius: 18, tint: tint))
-                                    .orbGlow(tint, radius: 16)
-                            } else {
-                                Circle().fill(.white.opacity(0.05))
-                            }
-                        }
-                }
-                .buttonStyle(PressScale())
-                .disabled(!submittable)
-                .animation(.easeOut(duration: 0.2), value: submittable)
+                SubmitButton(tint: tint, isEnabled: submittable, action: onSubmit)
             }
             .padding(.leading, 24)
             .padding(.trailing, 12)
@@ -111,25 +100,53 @@ struct MainCard: View {
     }
 }
 
-/// A 2px white line travelling across the card while the model works.
-struct ScanLine: View {
-    @State private var progress: CGFloat = -1
+/// The submit button, with a loading arc that travels around its own edge.
+struct SubmitButton: View {
+    var tint: OrbTint
+    var isEnabled: Bool
+    var isLoading: Bool = false
+    var action: () -> Void
+
+    @State private var spin: Double = 0
 
     var body: some View {
-        GeometryReader { geometry in
-            Rectangle()
-                .fill(.white)
-                .frame(width: geometry.size.width / 3)
-                .offset(x: progress * geometry.size.width)
-                .onAppear {
-                    withAnimation(.linear(duration: 1.1).repeatForever(autoreverses: false)) {
-                        progress = 1
+        ZStack {
+            if isLoading {
+                Circle()
+                    .trim(from: 0.08, to: 0.34)
+                    .stroke(tint.edge, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                    .frame(width: 44, height: 44)
+                    .rotationEffect(.degrees(spin))
+                    .onAppear {
+                        spin = 0
+                        withAnimation(.linear(duration: 0.9).repeatForever(autoreverses: false)) {
+                            spin = 360
+                        }
                     }
-                }
+            }
+
+            Button(action: action) {
+                Image(systemName: "arrow.up")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(
+                        isEnabled || isLoading ? .white.opacity(isLoading ? 0.7 : 1) : .white.opacity(0.2)
+                    )
+                    .frame(width: 36, height: 36)
+                    .background {
+                        if isEnabled || isLoading {
+                            Circle()
+                                .fill(.clear)
+                                .background(GlassBackground(variant: .button, radius: 18, tint: tint))
+                                .orbGlow(tint, radius: isLoading ? 10 : 16)
+                        } else {
+                            Circle().fill(.white.opacity(0.05))
+                        }
+                    }
+            }
+            .buttonStyle(PressScale())
+            .disabled(!isEnabled || isLoading)
+            .accessibilityLabel(isLoading ? "Asking" : "Ask")
+            .animation(.easeOut(duration: 0.2), value: isEnabled)
         }
-        .frame(height: 2)
-        .background(.white.opacity(0.1))
-        .clipShape(Capsule())
-        .padding(.horizontal, 0)
     }
 }

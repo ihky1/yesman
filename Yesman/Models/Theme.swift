@@ -57,6 +57,13 @@ struct OrbTint: Equatable {
         glow: Color(red: 0.69, green: 0.30, blue: 1.0).opacity(0.30),
         edge: Color(red: 0.82, green: 0.55, blue: 1.0).opacity(0.60)
     )
+    /// For surfaces outside the main screen: white glass, never idle blue.
+    static let neutral = OrbTint(
+        a: Color.white.opacity(0.025),
+        b: .clear,
+        glow: Color.white.opacity(0.08),
+        edge: Color.white.opacity(0.18)
+    )
 }
 
 enum GlassVariant {

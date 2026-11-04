@@ -10,6 +10,15 @@ struct AnswerView: View {
         return Palette.band(session.band)
     }
 
+    private var tint: OrbTint {
+        if session.oraclePhrase != nil { return .oracle }
+        switch session.band {
+        case .yes: return .yes
+        case .no: return .no
+        case .maybe: return .maybe
+        }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             if let phrase = session.oraclePhrase {
@@ -64,7 +73,7 @@ struct AnswerView: View {
                     .foregroundStyle(.white.opacity(0.92))
                     .frame(height: 48)
                     .padding(.horizontal, 24)
-                    .glass(.button, radius: 24, tint: .maybe)
+                    .glass(.button, radius: 24, tint: tint)
                     .orbGlow(.maybe, radius: 20)
                 }
                 .buttonStyle(PressScale())
@@ -80,7 +89,7 @@ struct AnswerView: View {
                     .foregroundStyle(.white.opacity(0.8))
                     .frame(height: 44)
                     .padding(.horizontal, 24)
-                    .glass(.button, radius: 22, tint: .idle)
+                    .glass(.button, radius: 22, tint: tint)
                 }
                 .buttonStyle(PressScale())
                 .padding(.top, 40)
