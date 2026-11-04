@@ -93,7 +93,7 @@ struct MainCard: View {
                             }
                         }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScale())
                 .disabled(!submittable)
                 .animation(.easeOut(duration: 0.2), value: submittable)
             }

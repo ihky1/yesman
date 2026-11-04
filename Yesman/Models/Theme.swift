@@ -22,40 +22,40 @@ struct OrbTint: Equatable {
     var edge: Color
 
     static let idle = OrbTint(
-        a: Color(red: 0.20, green: 0.71, blue: 1.0).opacity(0.20),
-        b: Color(red: 0.89, green: 0.30, blue: 0.82).opacity(0.14),
-        glow: Color(red: 0.20, green: 0.71, blue: 1.0).opacity(0.22),
-        edge: Color(red: 0.55, green: 0.84, blue: 1.0).opacity(0.35)
+        a: Color(red: 0.20, green: 0.71, blue: 1.0).opacity(0.32),
+        b: Color(red: 0.89, green: 0.30, blue: 0.82).opacity(0.22),
+        glow: Color(red: 0.20, green: 0.71, blue: 1.0).opacity(0.35),
+        edge: Color(red: 0.55, green: 0.84, blue: 1.0).opacity(0.55)
     )
     static let asking = OrbTint(
-        a: Color(red: 0.20, green: 0.71, blue: 1.0).opacity(0.35),
-        b: Color(red: 1.0, green: 0.24, blue: 0.75).opacity(0.28),
-        glow: Color(red: 0.20, green: 0.71, blue: 1.0).opacity(0.38),
-        edge: Color(red: 0.63, green: 0.90, blue: 1.0).opacity(0.50)
+        a: Color(red: 0.20, green: 0.71, blue: 1.0).opacity(0.45),
+        b: Color(red: 1.0, green: 0.24, blue: 0.75).opacity(0.35),
+        glow: Color(red: 0.20, green: 0.71, blue: 1.0).opacity(0.48),
+        edge: Color(red: 0.63, green: 0.90, blue: 1.0).opacity(0.65)
     )
     static let yes = OrbTint(
-        a: Palette.yes.opacity(0.28),
-        b: Color(red: 0.34, green: 1.0, blue: 0.24).opacity(0.18),
-        glow: Palette.yes.opacity(0.30),
-        edge: Color(red: 0.34, green: 1.0, blue: 0.24).opacity(0.42)
+        a: Palette.yes.opacity(0.40),
+        b: Color(red: 0.34, green: 1.0, blue: 0.24).opacity(0.26),
+        glow: Palette.yes.opacity(0.42),
+        edge: Color(red: 0.34, green: 1.0, blue: 0.24).opacity(0.60)
     )
     static let no = OrbTint(
-        a: Palette.no.opacity(0.28),
-        b: Color(red: 1.0, green: 0.18, blue: 0.33).opacity(0.18),
-        glow: Palette.no.opacity(0.30),
-        edge: Color(red: 1.0, green: 0.37, blue: 0.33).opacity(0.42)
+        a: Palette.no.opacity(0.40),
+        b: Color(red: 1.0, green: 0.18, blue: 0.33).opacity(0.26),
+        glow: Palette.no.opacity(0.42),
+        edge: Color(red: 1.0, green: 0.37, blue: 0.33).opacity(0.60)
     )
     static let maybe = OrbTint(
-        a: Palette.maybe.opacity(0.28),
-        b: Color(red: 1.0, green: 0.66, blue: 0.0).opacity(0.18),
-        glow: Palette.maybe.opacity(0.30),
-        edge: Color(red: 1.0, green: 0.88, blue: 0.24).opacity(0.42)
+        a: Palette.maybe.opacity(0.40),
+        b: Color(red: 1.0, green: 0.66, blue: 0.0).opacity(0.26),
+        glow: Palette.maybe.opacity(0.42),
+        edge: Color(red: 1.0, green: 0.88, blue: 0.24).opacity(0.60)
     )
     static let oracle = OrbTint(
         a: Color(red: 0.69, green: 0.30, blue: 1.0).opacity(0.28),
-        b: Color(red: 0.88, green: 0.34, blue: 0.99).opacity(0.18),
+        b: Color(red: 0.88, green: 0.34, blue: 0.99).opacity(0.26),
         glow: Color(red: 0.69, green: 0.30, blue: 1.0).opacity(0.30),
-        edge: Color(red: 0.82, green: 0.55, blue: 1.0).opacity(0.42)
+        edge: Color(red: 0.82, green: 0.55, blue: 1.0).opacity(0.60)
     )
 }
 
@@ -149,5 +149,30 @@ extension View {
     /// The soft outer glow the design puts on focused fields and primary buttons.
     func orbGlow(_ tint: OrbTint, radius: CGFloat = 18) -> some View {
         shadow(color: tint.glow, radius: radius, y: 4)
+    }
+}
+
+enum Haptics {
+    private static let key = "yesman.haptics"
+
+    static var enabled: Bool {
+        get {
+            let stored = UserDefaults.standard.object(forKey: key) as? Bool
+            return stored ?? true
+        }
+        set { UserDefaults.standard.set(newValue, forKey: key) }
+    }
+
+    static func tap(_ style: UIImpactFeedbackGenerator.FeedbackStyle = .soft) {
+        guard enabled else { return }
+        UIImpactFeedbackGenerator(style: style).impactOccurred()
+    }
+}
+
+struct PressScale: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }

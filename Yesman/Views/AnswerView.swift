@@ -55,26 +55,34 @@ struct AnswerView: View {
                     .padding(.top, 32)
 
                 Button(action: onAddContext) {
-                    Text("Add more context")
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.92))
-                        .frame(height: 48)
-                        .padding(.horizontal, 24)
-                        .glass(.button, radius: 24, tint: .maybe)
-                        .orbGlow(.maybe, radius: 20)
+                    HStack(spacing: 6) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 12, weight: .semibold))
+                        Text("Add more context")
+                            .font(.system(size: 15, weight: .medium))
+                    }
+                    .foregroundStyle(.white.opacity(0.92))
+                    .frame(height: 48)
+                    .padding(.horizontal, 24)
+                    .glass(.button, radius: 24, tint: .maybe)
+                    .orbGlow(.maybe, radius: 20)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScale())
                 .padding(.top, 12)
             } else {
                 Button(action: onAskAnother) {
-                    Text("Ask another")
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.8))
-                        .frame(height: 44)
-                        .padding(.horizontal, 24)
-                        .glass(.button, radius: 22, tint: .idle)
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.turn.up.left")
+                            .font(.system(size: 11, weight: .semibold))
+                        Text("Ask another")
+                            .font(.system(size: 14, weight: .medium))
+                    }
+                    .foregroundStyle(.white.opacity(0.8))
+                    .frame(height: 44)
+                    .padding(.horizontal, 24)
+                    .glass(.button, radius: 22, tint: .idle)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScale())
                 .padding(.top, 40)
             }
         }

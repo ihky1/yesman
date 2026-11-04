@@ -23,7 +23,8 @@ targets:
       properties:
         CFBundleDisplayName: yesman
         JEVAPIKey: $(JEV_API_KEY)
-        UILaunchScreen: {}
+        UILaunchScreen:
+          UIColorName: LaunchBackground
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     settings:
       base:

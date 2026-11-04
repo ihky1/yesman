@@ -42,22 +42,33 @@ struct ModePill: View {
 
 struct MenuButton: View {
     var tint: OrbTint
+    var isOpen: Bool
     var action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 5) {
-                ForEach(0..<3, id: \.self) { _ in
-                    RoundedRectangle(cornerRadius: 1, style: .continuous)
-                        .fill(.white.opacity(0.85))
-                        .frame(width: 14, height: 1.5)
-                }
+            ZStack {
+                Capsule()
+                    .fill(.white.opacity(0.85))
+                    .frame(width: 14, height: 1.5)
+                    .rotationEffect(.degrees(isOpen ? 45 : 0))
+                    .offset(y: isOpen ? 0 : -5)
+                Capsule()
+                    .fill(.white.opacity(0.85))
+                    .frame(width: 14, height: 1.5)
+                    .opacity(isOpen ? 0 : 1)
+                Capsule()
+                    .fill(.white.opacity(0.85))
+                    .frame(width: 14, height: 1.5)
+                    .rotationEffect(.degrees(isOpen ? -45 : 0))
+                    .offset(y: isOpen ? 0 : 5)
             }
+            .animation(.easeOut(duration: 0.2), value: isOpen)
             .frame(width: 44, height: 44)
             .glass(.button, radius: 22, tint: tint)
             .orbGlow(tint, radius: 16)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScale())
         .accessibilityLabel("Menu")
     }
 }
@@ -74,14 +85,20 @@ struct MenuPopover: View {
                     onSelect(screen)
                     onClose()
                 } label: {
-                    Text(screen.title)
-                        .font(.system(size: 15))
-                        .foregroundStyle(.white.opacity(0.92))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .frame(height: 44)
-                        .padding(.horizontal, 20)
+                    HStack(spacing: 12) {
+                        Image(systemName: screen.icon)
+                            .font(.system(size: 14, weight: .regular))
+                            .foregroundStyle(.white.opacity(0.45))
+                            .frame(width: 18)
+                        Text(screen.title)
+                            .font(.system(size: 15))
+                            .foregroundStyle(.white.opacity(0.92))
+                        Spacer()
+                    }
+                    .frame(height: 44)
+                    .padding(.horizontal, 18)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScale())
 
                 if index < MenuScreen.allCases.count - 1 {
                     Rectangle()
@@ -107,6 +124,15 @@ enum MenuScreen: String, CaseIterable {
         case .store: return "Store"
         case .settings: return "Settings"
         case .about: return "About"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .history: return "clock.arrow.circlepath"
+        case .store: return "bag"
+        case .settings: return "gearshape"
+        case .about: return "info.circle"
         }
     }
 }

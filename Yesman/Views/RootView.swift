@@ -66,14 +66,23 @@ struct RootView: View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            OrbView(tint: tint)
-                .frame(width: 340, height: 340)
+            VerdictCore(tint: tint, isAsking: isAsking)
+                .frame(width: 400, height: 400)
                 .opacity(orbOpacity)
                 .blur(radius: orbBlur)
                 .scaleEffect(orbScale)
                 .offset(y: active != nil ? -24 : (isFieldFocused ? -24 : 0))
                 .animation(.easeInOut(duration: 0.7), value: tint)
                 .animation(.easeInOut(duration: 0.4), value: active?.id)
+
+            RadialGradient(
+                colors: [.clear, .black.opacity(0.45)],
+                center: .center,
+                startRadius: 200,
+                endRadius: 560
+            )
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
 
             content
         }
@@ -166,7 +175,7 @@ struct RootView: View {
         VStack(spacing: 0) {
             ZStack {
                 HStack {
-                    MenuButton(tint: tint) {
+                    MenuButton(tint: tint, isOpen: menuOpen) {
                         withAnimation(.easeOut(duration: 0.2)) { menuOpen.toggle() }
                     }
                     Spacer()
@@ -263,6 +272,7 @@ struct RootView: View {
             return
         }
 
+        Haptics.tap(.light)
         isAsking = true
         errorText = nil
         defer { isAsking = false }
@@ -286,7 +296,8 @@ struct RootView: View {
                     kind: result.kind,
                     kindSource: "auto"
                 )
-                active = session
+                Haptics.tap(.medium)
+                withAnimation(.easeOut(duration: 0.3)) { active = session }
                 if session.word != "maybe" { remember(session) }
             } else {
                 let set = mode == .oracle ? OraclePhrases.fallback : phrases
@@ -307,7 +318,8 @@ struct RootView: View {
                     kind: nil,
                     kindSource: "auto"
                 )
-                active = session
+                Haptics.tap(.medium)
+                withAnimation(.easeOut(duration: 0.3)) { active = session }
                 remember(session)
             }
         } catch {

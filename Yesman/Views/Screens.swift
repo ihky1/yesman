@@ -110,7 +110,11 @@ struct StoreScreen: View {
             ScreenHeader(title: "Store", trailingAction: onDone)
 
             VStack(spacing: 12) {
-                HStack {
+                HStack(spacing: 12) {
+                    Image(systemName: "bag")
+                        .font(.system(size: 14))
+                        .foregroundStyle(.white.opacity(0.45))
+                        .frame(width: 18)
                     Text("10,000 questions")
                         .font(.system(size: 15))
                         .foregroundStyle(.white.opacity(0.92))
@@ -136,7 +140,7 @@ struct StoreScreen: View {
                         .glass(.button, radius: 24, tint: .idle)
                         .orbGlow(.idle, radius: 18)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScale())
                 .disabled(unlocked)
 
                 Button {
@@ -144,14 +148,18 @@ struct StoreScreen: View {
                     unlocked = true
                     status = "Restored"
                 } label: {
-                    Text("Restore purchase")
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.system(size: 11, weight: .semibold))
+                        Text("Restore purchase")
+                    }
                         .font(.system(size: 13))
                         .foregroundStyle(.white.opacity(0.6))
                         .frame(maxWidth: .infinity)
                         .frame(height: 48)
                         .glass(.button, radius: 20, tint: .idle)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PressScale())
             }
 
             Text("Single unlock. No subscription, no advertising, no analytics.")
@@ -167,7 +175,7 @@ struct StoreScreen: View {
 }
 
 struct SettingsScreen: View {
-    @State private var haptics = true
+    @AppStorage("yesman.haptics") private var haptics = true
     var onDone: () -> Void
 
     var body: some View {
@@ -175,7 +183,11 @@ struct SettingsScreen: View {
             ScreenHeader(title: "Settings", trailingAction: onDone)
 
             VStack(spacing: 12) {
-                HStack {
+                HStack(spacing: 12) {
+                    Image(systemName: "hand.tap")
+                        .font(.system(size: 14))
+                        .foregroundStyle(.white.opacity(0.45))
+                        .frame(width: 18)
                     Text("Haptics")
                         .font(.system(size: 15))
                         .foregroundStyle(.white.opacity(0.92))
@@ -188,7 +200,11 @@ struct SettingsScreen: View {
                 .frame(height: 56)
                 .glass(.surface, radius: 20, tint: .idle)
 
-                HStack {
+                HStack(spacing: 12) {
+                    Image(systemName: "number.circle")
+                        .font(.system(size: 14))
+                        .foregroundStyle(.white.opacity(0.45))
+                        .frame(width: 18)
                     Text("Questions left")
                         .font(.system(size: 15))
                         .foregroundStyle(.white.opacity(0.92))
