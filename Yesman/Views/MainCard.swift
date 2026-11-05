@@ -8,7 +8,7 @@ struct MainCard: View {
     @Binding var situation: String
     @Binding var question: String
     @Binding var isFocused: Bool
-    @FocusState private var focus: Field?
+    var focus: FocusState<Field?>.Binding
     var isAsking: Bool
     var isAnswered: Bool
     var mode: AppMode
@@ -20,6 +20,12 @@ struct MainCard: View {
         !question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isAsking
     }
 
+    private var canAdvance: Bool {
+        !situation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !isAsking
+    }
+
     var body: some View {
         Group {
             if isAsking || isAnswered {
@@ -28,8 +34,14 @@ struct MainCard: View {
                 fields
             }
         }
-        .onChange(of: focus) { _, value in
+        .onChange(of: focus.wrappedValue) { _, value in
             isFocused = value != nil
+            if value != nil { Haptics.tap(.light) }
+        }
+        .onChange(of: situation) { _, value in
+            guard focus.wrappedValue == .situation, value.last == "\n" else { return }
+            situation.removeLast()
+            focus.wrappedValue = .question
         }
     }
 
@@ -55,7 +67,7 @@ struct MainCard: View {
         .padding(.horizontal, 24)
         .padding(.vertical, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glass(.surface, radius: 28, tint: tint)
+        .glass(.surface, radius: 28, tint: .neutral)
         .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .onTapGesture { if isAnswered { onReset() } }
     }
@@ -73,29 +85,46 @@ struct MainCard: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 20)
             .frame(height: 92, alignment: .topLeading)
-            .glass(fieldVariant(for: .situation), radius: 28, tint: tint)
-            .focused($focus, equals: .situation)
+            .glass(fieldVariant(for: .situation), radius: 28, tint: .neutral)
+            .focused(focus, equals: .situation)
+            .submitLabel(.next)
+            .onSubmit { focus.wrappedValue = .question }
+            .contentShape(Rectangle())
+            .onTapGesture { focus.wrappedValue = .situation }
 
             HStack(spacing: 8) {
                 TextField("Ask me", text: $question)
                     .font(.system(size: 17))
                     .foregroundStyle(.white.opacity(0.92))
-                    .focused($focus, equals: .question)
+                    .focused(focus, equals: .question)
                     .submitLabel(.go)
-                    .onSubmit { if submittable { onSubmit() } }
+                    .onSubmit {
+                        if submittable {
+                            Haptics.tap(.light)
+                            onSubmit()
+                        }
+                    }
 
-                SubmitButton(tint: tint, isEnabled: submittable, action: onSubmit)
+                SubmitButton(tint: tint, isEnabled: submittable || canAdvance) {
+                    if submittable {
+                        onSubmit()
+                    } else if canAdvance {
+                        focus.wrappedValue = .question
+                    }
+                }
             }
             .padding(.leading, 24)
             .padding(.trailing, 12)
             .frame(height: 60)
-            .glass(fieldVariant(for: .question), radius: 28, tint: tint)
+            .glass(fieldVariant(for: .question), radius: 28, tint: .neutral)
+            .contentShape(Rectangle())
+            .onTapGesture { focus.wrappedValue = .question }
         }
     }
 
     private func fieldVariant(for field: Field) -> GlassVariant {
-        if focus == field { return .focused }
-        if focus != nil { return .quiet }
+        if focus.wrappedValue == field { return .focused }
+        if focus.wrappedValue != nil { return .quiet }
         return .surface
     }
 }
@@ -136,12 +165,13 @@ struct SubmitButton: View {
                         if isEnabled || isLoading {
                             Circle()
                                 .fill(.clear)
-                                .background(GlassBackground(variant: .button, radius: 18, tint: tint))
-                                .orbGlow(tint, radius: isLoading ? 10 : 16)
+                                .background(GlassBackground(variant: .button, radius: 18, tint: .neutral))
+                                .orbGlow(.neutral, radius: isLoading ? 10 : 16)
                         } else {
                             Circle().fill(.white.opacity(0.05))
                         }
                     }
+                    .contentShape(Circle())
             }
             .buttonStyle(PressScale())
             .disabled(!isEnabled || isLoading)

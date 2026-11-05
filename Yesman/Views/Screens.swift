@@ -113,7 +113,7 @@ struct StoreScreen: View {
                 HStack(spacing: 12) {
                     Image(systemName: "bag")
                         .font(.system(size: 14))
-                        .foregroundStyle(.white.opacity(0.45))
+                        .foregroundStyle(.white.opacity(0.55))
                         .frame(width: 18)
                     Text("10,000 questions")
                         .font(.system(size: 15))
@@ -154,7 +154,7 @@ struct StoreScreen: View {
                         Text("Restore purchase")
                     }
                         .font(.system(size: 13))
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(.white.opacity(0.55))
                         .frame(maxWidth: .infinity)
                         .frame(height: 48)
                         .glass(.button, radius: 20, tint: .neutral)
@@ -186,7 +186,7 @@ struct SettingsScreen: View {
                 HStack(spacing: 12) {
                     Image(systemName: "hand.tap")
                         .font(.system(size: 14))
-                        .foregroundStyle(.white.opacity(0.45))
+                        .foregroundStyle(.white.opacity(0.55))
                         .frame(width: 18)
                     Text("Haptics")
                         .font(.system(size: 15))
@@ -203,7 +203,7 @@ struct SettingsScreen: View {
                 HStack(spacing: 12) {
                     Image(systemName: "number.circle")
                         .font(.system(size: 14))
-                        .foregroundStyle(.white.opacity(0.45))
+                        .foregroundStyle(.white.opacity(0.55))
                         .frame(width: 18)
                     Text("Questions left")
                         .font(.system(size: 15))
@@ -230,6 +230,9 @@ struct AboutScreen: View {
         VStack(spacing: 0) {
             ScreenHeader(title: "About", trailingAction: onDone)
 
+            BrandRow()
+                .padding(.bottom, 18)
+
             Text("""
             yesman answers a personal decision with one number and three checks. It is not an assistant, not a chat, not a friend. It never writes advice, never explains itself in sentences, and never asks a follow-up question. Its whole output is a number you can argue with.
             """)
@@ -238,7 +241,7 @@ struct AboutScreen: View {
             .lineSpacing(4)
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Text("version 1.0 · liquid glass")
+            Text("version 1.0 · gold")
                 .font(.system(size: 11, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.32))
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -247,45 +250,5 @@ struct AboutScreen: View {
             Spacer()
         }
         .padding(.horizontal, 4)
-    }
-}
-
-struct CustomScreen: View {
-    @State private var text: String
-    var onSave: ([String]) -> Void
-    var onDone: () -> Void
-
-    init(phrases: [String], onSave: @escaping ([String]) -> Void, onDone: @escaping () -> Void) {
-        _text = State(initialValue: phrases.joined(separator: "\n"))
-        self.onSave = onSave
-        self.onDone = onDone
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ScreenHeader(title: "Custom Phrases", trailing: "Save") {
-                let list = text
-                    .split(separator: "\n")
-                    .map { $0.trimmingCharacters(in: .whitespaces) }
-                    .filter { !$0.isEmpty }
-                if !list.isEmpty { onSave(list) }
-                onDone()
-            }
-
-            Text("One oracle phrase per line (rendered lowercase at 46pt):")
-                .font(.system(size: 13))
-                .foregroundStyle(.white.opacity(0.55))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, 16)
-
-            TextEditor(text: $text)
-                .font(.system(size: 15, design: .monospaced))
-                .foregroundStyle(.white.opacity(0.92))
-                .scrollContentBackground(.hidden)
-                .padding(12)
-                .glass(.surface, radius: 24, tint: .neutral)
-
-            Spacer(minLength: 0)
-        }
     }
 }

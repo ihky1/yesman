@@ -3,7 +3,6 @@ import SwiftUI
 enum AppMode: String, CaseIterable {
     case ask = "Ask"
     case oracle = "Oracle"
-    case custom = "Custom"
 }
 
 struct ModePill: View {
@@ -16,6 +15,7 @@ struct ModePill: View {
             ForEach(AppMode.allCases, id: \.self) { item in
                 Button {
                     mode = item
+                    Haptics.selection()
                 } label: {
                     Text(item.rawValue)
                         .font(.system(size: 13, weight: .medium))
@@ -28,6 +28,7 @@ struct ModePill: View {
                                     .orbGlow(tint, radius: 12)
                             }
                         }
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
@@ -88,7 +89,7 @@ struct MenuPopover: View {
                     HStack(spacing: 12) {
                         Image(systemName: screen.icon)
                             .font(.system(size: 14, weight: .regular))
-                            .foregroundStyle(.white.opacity(0.45))
+                            .foregroundStyle(.white.opacity(0.55))
                             .frame(width: 18)
                         Text(screen.title)
                             .font(.system(size: 15))
@@ -134,5 +135,24 @@ enum MenuScreen: String, CaseIterable {
         case .settings: return "gearshape"
         case .about: return "info.circle"
         }
+    }
+}
+
+
+/// The small gold mark and wordmark shared by every screen.
+struct BrandRow: View {
+    var size: CGFloat = 28
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image("LogoMark")
+                .resizable()
+                .scaledToFit()
+                .frame(width: size, height: size)
+            Text("yesman")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(.white.opacity(0.92))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

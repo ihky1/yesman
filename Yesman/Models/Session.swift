@@ -9,7 +9,7 @@ struct Session: Identifiable, Codable, Equatable {
     var probability: Double
     var bars: [Double]          // 0...1, three values
     var oraclePhrase: String?
-    var mode: String            // Ask | Oracle | Custom
+    var mode: String            // Ask | Oracle
     var kind: String?
     var kindSource: String      // auto | user
 

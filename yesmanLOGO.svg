@@ -1,0 +1,14 @@
+<svg version="1.2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 250" width="250" height="250">
+	<defs>
+		<radialGradient id="g1" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="matrix(75,0,0,75,125,125)">
+			<stop offset="0" stop-color="#ff7b00"/>
+			<stop offset="1" stop-color="#ffea00"/>
+		</radialGradient>
+	</defs>
+	<style>
+		.s0 { fill: url(#g1) } 
+	</style>
+	<g id="Layer 1">
+		<path id="Shape 2 copy 2" fill-rule="evenodd" class="s0" d="m125 200c-41.47 0-75-33.52-75-75 0-41.47 33.53-75 75-75 41.48 0 75 33.53 75 75 0 41.48-33.52 75-75 75z"/>
+	</g>
+</svg>

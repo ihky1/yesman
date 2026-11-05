@@ -1,9 +1,33 @@
 import SwiftUI
 
+extension Color {
+    init(hex: UInt32) {
+        self.init(
+            red: Double((hex >> 16) & 0xFF) / 255,
+            green: Double((hex >> 8) & 0xFF) / 255,
+            blue: Double(hex & 0xFF) / 255
+        )
+    }
+}
+
+/// The new core palette: pitch black canvas, gold light.
+enum Gold {
+    static let harvestOrange = Color(hex: 0xFF7B00)
+    static let darkOrange = Color(hex: 0xFF8800)
+    static let deepSaffron = Color(hex: 0xFF9500)
+    static let amberGlow = Color(hex: 0xFFA200)
+    static let orange = Color(hex: 0xFFAA00)
+    static let amberFlame = Color(hex: 0xFFB700)
+    static let schoolBusYellow = Color(hex: 0xFFC300)
+    static let brightAmber = Color(hex: 0xFFD000)
+    static let brightGold = Color(hex: 0xFFDD00)
+    static let sunbeamYellow = Color(hex: 0xFFEA00)
+}
+
 enum Palette {
     static let yes = Color(red: 0x30 / 255, green: 0xD1 / 255, blue: 0x58 / 255)
     static let no = Color(red: 0xFF / 255, green: 0x45 / 255, blue: 0x3A / 255)
-    static let maybe = Color(red: 0xFF / 255, green: 0xD6 / 255, blue: 0x0A / 255)
+    static let maybe = Gold.brightGold
 
     static func band(_ band: Band) -> Color {
         switch band {
@@ -14,7 +38,7 @@ enum Palette {
     }
 }
 
-/// The orb bleeds a tint into every glass edge. One value per app state.
+/// The state light that tints every glass edge, particle and glow.
 struct OrbTint: Equatable {
     var a: Color
     var b: Color
@@ -22,16 +46,16 @@ struct OrbTint: Equatable {
     var edge: Color
 
     static let idle = OrbTint(
-        a: Color(red: 0.20, green: 0.71, blue: 1.0).opacity(0.32),
-        b: Color(red: 0.89, green: 0.30, blue: 0.82).opacity(0.22),
-        glow: Color(red: 0.20, green: 0.71, blue: 1.0).opacity(0.35),
-        edge: Color(red: 0.55, green: 0.84, blue: 1.0).opacity(0.55)
+        a: Gold.deepSaffron.opacity(0.30),
+        b: Gold.harvestOrange.opacity(0.22),
+        glow: Gold.harvestOrange.opacity(0.40),
+        edge: Gold.brightAmber.opacity(0.55)
     )
     static let asking = OrbTint(
-        a: Color(red: 0.20, green: 0.71, blue: 1.0).opacity(0.45),
-        b: Color(red: 1.0, green: 0.24, blue: 0.75).opacity(0.35),
-        glow: Color(red: 0.20, green: 0.71, blue: 1.0).opacity(0.48),
-        edge: Color(red: 0.63, green: 0.90, blue: 1.0).opacity(0.65)
+        a: Gold.orange.opacity(0.36),
+        b: Gold.deepSaffron.opacity(0.26),
+        glow: Gold.darkOrange.opacity(0.48),
+        edge: Gold.sunbeamYellow.opacity(0.65)
     )
     static let yes = OrbTint(
         a: Palette.yes.opacity(0.40),
@@ -46,16 +70,16 @@ struct OrbTint: Equatable {
         edge: Color(red: 1.0, green: 0.37, blue: 0.33).opacity(0.60)
     )
     static let maybe = OrbTint(
-        a: Palette.maybe.opacity(0.40),
-        b: Color(red: 1.0, green: 0.66, blue: 0.0).opacity(0.26),
-        glow: Palette.maybe.opacity(0.42),
-        edge: Color(red: 1.0, green: 0.88, blue: 0.24).opacity(0.60)
+        a: Gold.brightGold.opacity(0.38),
+        b: Gold.amberFlame.opacity(0.24),
+        glow: Gold.schoolBusYellow.opacity(0.42),
+        edge: Gold.sunbeamYellow.opacity(0.62)
     )
     static let oracle = OrbTint(
-        a: Color(red: 0.69, green: 0.30, blue: 1.0).opacity(0.28),
-        b: Color(red: 0.88, green: 0.34, blue: 0.99).opacity(0.26),
-        glow: Color(red: 0.69, green: 0.30, blue: 1.0).opacity(0.30),
-        edge: Color(red: 0.82, green: 0.55, blue: 1.0).opacity(0.60)
+        a: Color(hex: 0xFF6FB0).opacity(0.40),
+        b: Color(hex: 0xFF3D92).opacity(0.28),
+        glow: Color(hex: 0xFF4D9D).opacity(0.50),
+        edge: Color(hex: 0xFFC4E4).opacity(0.70)
     )
     /// For surfaces outside the main screen: white glass, never idle blue.
     static let neutral = OrbTint(
@@ -73,7 +97,7 @@ enum GlassVariant {
 struct GlassBackground: View {
     var variant: GlassVariant = .surface
     var radius: CGFloat = 28
-    var tint: OrbTint = .idle
+    var tint: OrbTint = .neutral
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
@@ -162,6 +186,13 @@ extension View {
 enum Haptics {
     private static let key = "yesman.haptics"
 
+    private static let light = UIImpactFeedbackGenerator(style: .light)
+    private static let medium = UIImpactFeedbackGenerator(style: .medium)
+    private static let heavy = UIImpactFeedbackGenerator(style: .heavy)
+    private static let soft = UIImpactFeedbackGenerator(style: .soft)
+    private static let rigid = UIImpactFeedbackGenerator(style: .rigid)
+    private static let selectionGenerator = UISelectionFeedbackGenerator()
+
     static var enabled: Bool {
         get {
             let stored = UserDefaults.standard.object(forKey: key) as? Bool
@@ -170,9 +201,31 @@ enum Haptics {
         set { UserDefaults.standard.set(newValue, forKey: key) }
     }
 
-    static func tap(_ style: UIImpactFeedbackGenerator.FeedbackStyle = .soft) {
+    static func prepare() {
         guard enabled else { return }
-        UIImpactFeedbackGenerator(style: style).impactOccurred()
+        light.prepare()
+        medium.prepare()
+        heavy.prepare()
+        soft.prepare()
+        rigid.prepare()
+        selectionGenerator.prepare()
+    }
+
+    static func tap(_ style: UIImpactFeedbackGenerator.FeedbackStyle = .light) {
+        guard enabled else { return }
+        switch style {
+        case .light: light.impactOccurred()
+        case .medium: medium.impactOccurred()
+        case .heavy: heavy.impactOccurred()
+        case .soft: soft.impactOccurred()
+        case .rigid: rigid.impactOccurred()
+        @unknown default: light.impactOccurred()
+        }
+    }
+
+    static func selection() {
+        guard enabled else { return }
+        selectionGenerator.selectionChanged()
     }
 }
 
@@ -181,5 +234,8 @@ struct PressScale: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .onChange(of: configuration.isPressed) { _, pressed in
+                if pressed { Haptics.tap(.light) }
+            }
     }
 }

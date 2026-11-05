@@ -17,19 +17,6 @@ enum OraclePhrases {
         "preserve optionality",
         "the variance is high",
     ]
-
-    private static let key = "yesman.phrases.v1"
-
-    static func load() -> [String] {
-        guard let stored = UserDefaults.standard.stringArray(forKey: key), !stored.isEmpty else {
-            return fallback
-        }
-        return stored
-    }
-
-    static func save(_ phrases: [String]) {
-        UserDefaults.standard.set(phrases, forKey: key)
-    }
 }
 
 struct RootView: View {
@@ -37,19 +24,18 @@ struct RootView: View {
     @State private var situation = ""
     @State private var question = ""
     @State private var isFieldFocused = false
+    @FocusState private var focus: Field?
     @State private var isAsking = false
     @State private var active: Session?
     @State private var sessions: [Session] = SessionStore.load()
-    @State private var phrases: [String] = OraclePhrases.load()
     @State private var menuOpen = false
     @State private var screen: MenuScreen?
-    @State private var customOpen = false
     @State private var errorText: String?
 
     private let client = SystemOneClient()
 
     private var tint: OrbTint {
-        if isAsking { return .asking }
+        if isAsking { return mode == .oracle ? .oracle : .asking }
         if let active {
             if active.oraclePhrase != nil { return .oracle }
             switch active.word {
@@ -58,22 +44,19 @@ struct RootView: View {
             default: return .maybe
             }
         }
-        if mode != .ask { return .oracle }
-        return .idle
+        return mode == .oracle ? .oracle : .idle
     }
 
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            VerdictCore(tint: tint, isAsking: isAsking, isRevealed: active != nil && !isAsking)
-                .frame(width: 400, height: 400)
-                .opacity(orbOpacity)
-                .blur(radius: orbBlur)
-                .scaleEffect(orbScale)
-                .offset(y: active != nil ? -80 : (isFieldFocused ? -24 : 0))
-                .animation(.easeInOut(duration: 0.7), value: tint)
-                .animation(.easeInOut(duration: 0.4), value: active?.id)
+            if screen == nil {
+                LiquidBackground(tint: tint)
+                    .ignoresSafeArea()
+                    .opacity(particleOpacity)
+                    .animation(.easeInOut(duration: 0.5), value: particleOpacity)
+            }
 
             RadialGradient(
                 colors: [.clear, .black.opacity(0.45)],
@@ -96,7 +79,7 @@ struct RootView: View {
         .overlay(alignment: .topLeading) {
             if menuOpen {
                 MenuPopover(
-                    tint: tint,
+                    tint: .neutral,
                     onSelect: { screen = $0 },
                     onClose: { withAnimation(.easeOut(duration: 0.2)) { menuOpen = false } }
                 )
@@ -105,7 +88,17 @@ struct RootView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 24)
+                .onEnded { value in
+                    guard value.translation.height > 50 else { return }
+                    focus = nil
+                    isFieldFocused = false
+                    Haptics.tap(.light)
+                }
+        )
         .task {
+            Haptics.prepare()
             #if DEBUG
             let arguments = ProcessInfo.processInfo.arguments
             if arguments.contains("-demo") {
@@ -131,28 +124,16 @@ struct RootView: View {
                 screen = .history
             } else if arguments.contains("-store") {
                 screen = .store
+            } else if arguments.contains("-about") {
+                screen = .about
             }
             #endif
         }
     }
 
-    private var orbOpacity: Double {
-        if screen != nil || customOpen { return 0.05 }
-        if active != nil { return 0.95 }
-        if isFieldFocused { return 0.7 }
-        return 1
-    }
-
-    private var orbBlur: CGFloat {
-        if screen != nil || customOpen { return 20 }
-        if active != nil { return 0 }
-        return 0
-    }
-
-    private var orbScale: CGFloat {
-        if screen != nil || customOpen { return 0.9 }
-        if active != nil { return 0.75 }
-        if isFieldFocused { return 0.9 }
+    private var particleOpacity: Double {
+        if isFieldFocused { return 0.45 }
+        if active != nil { return 0.7 }
         return 1
     }
 
@@ -160,12 +141,6 @@ struct RootView: View {
         VStack(spacing: 0) {
             if let screen {
                 screenView(screen)
-            } else if customOpen {
-                CustomScreen(
-                    phrases: phrases,
-                    onSave: { phrases = $0; OraclePhrases.save($0) },
-                    onDone: { customOpen = false }
-                )
             } else {
                 main
             }
@@ -179,23 +154,15 @@ struct RootView: View {
         VStack(spacing: 0) {
             ZStack {
                 HStack {
-                    MenuButton(tint: tint, isOpen: menuOpen) {
+                    MenuButton(tint: .neutral, isOpen: menuOpen) {
                         withAnimation(.easeOut(duration: 0.2)) { menuOpen.toggle() }
                     }
                     Spacer()
                 }
-                ModePill(mode: $mode, isFieldFocused: isFieldFocused, tint: tint)
+                ModePill(mode: $mode, isFieldFocused: isFieldFocused, tint: .neutral)
             }
             .frame(height: 48)
             .padding(.bottom, 8)
-
-            if mode == .custom && active == nil {
-                Button("Edit custom phrase set") { customOpen = true }
-                    .font(.system(size: 12))
-                    .foregroundStyle(.white.opacity(0.55))
-                    .buttonStyle(.plain)
-                    .padding(.bottom, 8)
-            }
 
             Spacer(minLength: 120)
 
@@ -211,8 +178,8 @@ struct RootView: View {
 
             if let errorText {
                 Text(errorText)
-                    .font(.system(size: 12))
-                    .foregroundStyle(.white.opacity(0.45))
+                    .font(.system(size: 13))
+                    .foregroundStyle(.white.opacity(0.55))
                     .multilineTextAlignment(.center)
                     .padding(.bottom, 8)
             }
@@ -221,6 +188,7 @@ struct RootView: View {
                 situation: $situation,
                 question: $question,
                 isFocused: $isFieldFocused,
+                focus: $focus,
                 isAsking: isAsking,
                 isAnswered: active != nil,
                 mode: mode,
@@ -254,6 +222,8 @@ struct RootView: View {
     }
 
     private func open(_ session: Session) {
+        focus = nil
+        isFieldFocused = false
         situation = session.situation
         question = session.question
         active = session
@@ -261,6 +231,8 @@ struct RootView: View {
     }
 
     private func resetToEmpty() {
+        focus = nil
+        isFieldFocused = false
         situation = ""
         question = ""
         active = nil
@@ -270,19 +242,21 @@ struct RootView: View {
     private func submit() async {
         let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !isAsking else { return }
+        focus = nil
+        isFieldFocused = false
+        let activeMode = mode
         guard Quota.left > 0 else {
             errorText = "No questions left. Unlock 10,000 in the Store."
             screen = .store
             return
         }
 
-        Haptics.tap(.light)
         isAsking = true
         errorText = nil
         defer { isAsking = false }
 
         do {
-            if mode == .ask {
+            if activeMode == .ask {
                 let result = try await client.ask(situation: situation, question: trimmed)
                 guard result.fits >= 0.4 else {
                     errorText = "This doesn't look like a decision I can weigh. Try a choice you could actually act on."
@@ -296,15 +270,15 @@ struct RootView: View {
                     probability: result.verdict,
                     bars: result.bars.map(\.value),
                     oraclePhrase: nil,
-                    mode: mode.rawValue,
+                    mode: activeMode.rawValue,
                     kind: result.kind,
                     kindSource: "auto"
                 )
-                Haptics.tap(.medium)
+                Haptics.tap(.rigid)
                 withAnimation(.easeOut(duration: 0.3)) { active = session }
                 if session.word != "maybe" { remember(session) }
             } else {
-                let set = mode == .oracle ? OraclePhrases.fallback : phrases
+                let set = OraclePhrases.fallback
                 let result = try await client.oracle(
                     situation: situation,
                     question: trimmed,
@@ -318,11 +292,11 @@ struct RootView: View {
                     probability: result.probability,
                     bars: [0, 0, 0],
                     oraclePhrase: result.phrase,
-                    mode: mode.rawValue,
+                    mode: activeMode.rawValue,
                     kind: nil,
                     kindSource: "auto"
                 )
-                Haptics.tap(.medium)
+                Haptics.tap(.rigid)
                 withAnimation(.easeOut(duration: 0.3)) { active = session }
                 remember(session)
             }

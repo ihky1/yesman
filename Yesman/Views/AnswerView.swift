@@ -10,15 +10,6 @@ struct AnswerView: View {
         return Palette.band(session.band)
     }
 
-    private var tint: OrbTint {
-        if session.oraclePhrase != nil { return .oracle }
-        switch session.band {
-        case .yes: return .yes
-        case .no: return .no
-        case .maybe: return .maybe
-        }
-    }
-
     var body: some View {
         VStack(spacing: 0) {
             if let phrase = session.oraclePhrase {
@@ -27,6 +18,7 @@ struct AnswerView: View {
                     .foregroundStyle(.white.opacity(0.92))
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 16)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text(session.word)
                     .font(.system(size: 92, weight: .regular))
@@ -73,8 +65,9 @@ struct AnswerView: View {
                     .foregroundStyle(.white.opacity(0.92))
                     .frame(height: 48)
                     .padding(.horizontal, 24)
-                    .glass(.button, radius: 24, tint: tint)
-                    .orbGlow(.maybe, radius: 20)
+                    .glass(.button, radius: 24, tint: .neutral)
+                    .orbGlow(.neutral, radius: 20)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(PressScale())
                 .padding(.top, 12)
@@ -86,10 +79,11 @@ struct AnswerView: View {
                         Text("Ask another")
                             .font(.system(size: 14, weight: .medium))
                     }
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(.white.opacity(0.92))
                     .frame(height: 44)
                     .padding(.horizontal, 24)
-                    .glass(.button, radius: 22, tint: tint)
+                    .glass(.button, radius: 22, tint: .neutral)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(PressScale())
                 .padding(.top, 40)
