@@ -4,6 +4,10 @@ Everything a designer or engineer needs to plan work on yesman: what it is, how
 it behaves, what has been measured, and what is already built. Written to be
 handed to a design tool or a person writing a spec.
 
+Visuals — colour, glass, type, geometry, motion, icons, and screens — are
+specified once, in [`design-language.md`](design-language.md). This brief owns
+the product and the engine.
+
 ---
 
 ## 1. What it is
@@ -31,7 +35,7 @@ advisor, a social network.
 
 ## 2. Product principles (do not break)
 
-1. **Dry mode is the product.** Oracle and Custom are the same code in a costume.
+1. **Ask is the product.** Oracle is the same request path in a costume.
 2. **One question — one answer.** No message thread. The input is a situation
    plus a yes/no question, not a message. History is a separate log.
 3. **The answer is a band, not a raw probability.** 0.51 is never rendered as
@@ -77,16 +81,14 @@ no message timestamps, no "Reply"/"Send". The verbs are **Ask**, **Recompute**,
 
 ## 4. Modes
 
-One unified segmented control at the top: **Ask · Oracle · Custom**.
+One unified segmented control at the top: **Ask · Oracle**.
 
 | Mode | What it does | What it returns |
 |---|---|---|
 | **Ask** (default) | The decision engine: situation + yes/no question | `yes / no / maybe`, a probability, three bars, a topic |
 | **Oracle** | A magic-8-ball: pick one phrase from 14 presets | one lowercase phrase at 46pt + its probability |
-| **Custom** | The same, with a phrase set the user edits | one lowercase phrase at 46pt + its probability |
 
-Oracle and Custom are one code path with a different phrase list. They are the
-playful half; Ask is the product.
+Oracle is the playful half; Ask is the product. There is no Custom mode.
 
 ---
 
@@ -232,116 +234,33 @@ decision-relevant judgments — a product change, deliberately not taken.
 
 - One ask (36 questions, ~1 300 input tokens) ≈ **$0.000050**.
 - 100 000 asks ≈ $5.
-- Oracle/Custom: one `choice` over the phrase set, cheaper than an ask.
+- Oracle: one `choice` over the phrase set, cheaper than an ask.
 
 ---
 
 ## 7. Design system
 
-### 7.1 Foundation
+Specified once in [`design-language.md`](design-language.md): philosophy, the
+gold liquid bulb, colour, the glass recipe, typography, geometry, motion,
+icons, and screens.
 
-Pure black canvas `#000000`. Everything else is glass and white at reduced
-opacity. **Color appears only in the answer word and in the light that the core
-throws.**
+Two rules belong here because they are product rules:
 
-### 7.2 Colour
+- The canvas is pure black; the only colour is the state light — gold at rest,
+  the verdict colour on an answer, pink in Oracle.
+- Every surface is neutral glass. Never a coloured fill, never a drop shadow.
 
-| Token | Value | Use |
-|---|---|---|
-| background | `#000000` | everything |
-| text primary | white 92% | questions, titles, rows |
-| text secondary | white 55% | situation, hints |
-| text tertiary | white 32% | captions, time |
-| divider in glass | white 8% | row separators, bar track |
-| `yes` | `#30D158` | word, bars, glow |
-| `no` | `#FF453A` | word, bars, glow |
-| `maybe` | `#FFD60A` | word, bars, glow |
-| idle tint | `#33B5FF` 20–35% | glass edges, core bloom |
-| oracle tint | `#B14DFF` | glass edges, core bloom |
-
-### 7.3 Glass recipe
-
-The glass is made of light, not of colour:
-
-| | surface | quiet | focused | button | active pill |
-|---|---|---|---|---|---|
-| fill | 4.5% | 3.0% | 7.0% | 6.5% | 12% |
-| top highlight | 12% | 8% | 16% | 18% | 18% |
-| top stroke | 22% | 16% | 28% | 28% | 32% |
-| bottom stroke | 6% | 5% | 8% | 8% | 10% |
-
-Plus a radial tint of the current state bleeding from the top edge, and a soft
-outer glow on focused fields and primary buttons. No coloured fills, no
-gradients of colour, no drop shadows (invisible on black).
-
-### 7.4 Type
-
-| Element | Size | Notes |
-|---|---|---|
-| Answer word | 92 pt | SF Pro Display, lowercase, tracking −2 |
-| Oracle phrase | 46 pt | SF Pro Display, medium |
-| Probability | 13 pt | SF Mono, white 40% |
-| Screen title | 28 pt | tracking −0.5 |
-| Field text | 17 pt | |
-| Rows, buttons | 15 pt | |
-| Mode pill | 13 pt | medium |
-| Captions, time | 11 pt | mono where numeric |
-
-### 7.5 Space and shape
-
-8 pt grid; 24 pt outer margins; 12 pt between fields; 20 pt card padding.
-Radii: 14 (pill segment), 18 (pill), 20 (rows), 22 (small buttons, menu button),
-24 (buttons, popover), 28 (fields, merged card).
-
-### 7.6 The core (centre visual)
-
-A calm, state-tinted centrepiece that replaces a photo or illustration:
-a soft bloom, a barely-there glass lens, **three tilted orbital rings** with a
-light travelling along each, and a small bright core. It speeds up while the
-app is thinking. It dims and blurs when a sub-screen is open, and glows in the
-verdict colour when an answer lands. It is drawn with SwiftUI `Canvas` +
-`TimelineView` — a Metal shader is a possible upgrade.
-
-### 7.7 Icons
-
-SF Symbols only (Apple-licensed, no attribution needed):
-`clock.arrow.circlepath` (History), `bag` (Store), `gearshape` (Settings),
-`info.circle` (About), `arrow.up` (submit), `plus` (Add more context),
-`arrow.turn.up.left` (Ask another), `arrow.clockwise` (Restore), `hand.tap`
-(Haptics), `number.circle` (Questions left). The menu button is three 14×1.5 pt
-lines that morph into an X.
-
-### 7.8 Motion
-
-Almost none. Word: fade + scale 0.98 → 1.0 over 300 ms. Mode indicator: 280 ms.
-Menu popover: 200 ms from the corner. Core rings: continuous, very slow. Press:
-0.97 scale over 120 ms. Nothing bounces, nothing shimmers.
+If this brief and the design language disagree about visuals, the design
+language wins.
 
 ---
 
 ## 8. Screens
 
-1. **Ask — empty.** Menu button (top left), mode pill (top centre), two glass
-   fields: *What's up?* (92 pt, multi-line) and *Ask me* (60 pt, single line)
-   with a circular submit button inside. No other chrome.
-2. **Ask — focused.** The focused field lifts (7% fill, stronger stroke, soft
-   glow); the other drops to 3%; the pill dims to 60%.
-3. **Asking.** The two fields merge into one card; a 2 pt white line travels
-   across its bottom edge. No spinner.
-4. **Answered.** Word (92 pt) in the band colour, probability under it, three
-   60×4 pt bars at 40% of the band colour, **Ask another**. The situation and
-   question stay on a merged card at the bottom.
-5. **Maybe.** Same, word at 55% opacity, one line of guidance, **Add more
-   context**.
-6. **Not a decision.** One sentence, no number (`fits < 0.4`).
-7. **Menu.** A glass popover under the menu button: History · Store · Settings ·
-   About, each with an SF Symbol.
-8. **History.** Flat list, newest first. Question (two lines), relative time,
-   the word in its band colour, the probability. Tap opens the session.
-9. **Store.** *10,000 questions · €4.99*, Purchase, Restore purchase.
-10. **Settings.** Haptics toggle, questions left.
-11. **About.** One paragraph + version.
-12. **Custom.** A monospaced editor, one phrase per line.
+The screen inventory and layout live in
+[`design-language.md` §9](design-language.md#9-screens). The main screen is one
+card shared by Ask and Oracle; History, Store, Settings, and About are
+sub-screens behind the menu.
 
 ---
 
@@ -410,9 +329,9 @@ yesman/
   option order, fan-out vs routing).
 - Ten-topic taxonomy with the `fits` guard.
 - Full UI ported from the Figma Make prototype and wired to the real model:
-  Ask, Oracle, Custom, History, Store, Settings, About, Custom editor.
-- Glass design system, orbital core, SF Symbols icons, haptics, app icon, black
-  launch screen.
+  Ask, Oracle, History, Store, Settings, About.
+- Gold liquid bulb, neutral glass system, SF Symbols icons, haptics, app icon,
+  black launch screen.
 - `eval/` harness: `probe.py --set short|context|long --langs uk,en,es,fr
   [--route]`, `skill_check.py [--order]`.
 
@@ -452,7 +371,7 @@ yesman/
 | **Topic / kind** | One of ten decision categories; selects which three bars are shown. |
 | **`fits`** | Companion Noul that says whether the question is a real decision at all. |
 | **Ask** | One user question = one quota unit, regardless of retries or recomputes. |
-| **Core** | The animated centrepiece (bloom + rings + travelling lights). |
+| **Core** | The animated gold liquid light behind the UI; it tints with the current state. |
 
 ---
 

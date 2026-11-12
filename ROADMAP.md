@@ -36,12 +36,9 @@ focused work, no agency.
 
 ### Repo hygiene
 
-- `bulb_asset.jpeg`, `more_liquid_bulb_asset.jpeg`, `new_bulb.jpeg` — 3.9 MB of
-  design references committed at the repo root. They should live in `docs/` (or
-  leave the repo entirely and stay in the design repo).
-- `yesmanLOGO.svg` — belongs next to the other brand files, not the root.
 - No tests, no CI, no `PrivacyInfo.xcprivacy`.
-- `BRIEF.md` and `design-language.md` overlap; one of them must win.
+- Design references are out of the root; `design-language.md` is the single
+  visual source of truth and `BRIEF.md` links to it.
 
 ### Unverified at the time of writing
 
@@ -101,9 +98,6 @@ journal, Apple Watch, iPad layout, App Attest, analytics.
 ### Phase 0 — Baseline (0.5 day)
 
 - Confirm the build is green; run the app on the iPhone 13 and in the simulator.
-- Move the design JPEGs out of the root; update `.gitignore`.
-- Decide which document is the design source of truth (`design-language.md`) and
-  mark the stale sections of `BRIEF.md` or merge them.
 - Add `PrivacyInfo.xcprivacy` and `ITSAppUsesNonExemptEncryption = NO`.
 - Add the missing `DEVELOPMENT_TEAM` and verify a device build.
 

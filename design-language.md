@@ -1,54 +1,75 @@
 # yesman — Design Language System
 
-This document outlines the visual foundation, components, and interaction models for **yesman**. The aesthetic is defined by extreme minimalism, absolute darkness, and **Liquid Glass**—interfaces made of refracted light rather than solid pixels.
+The single source of truth for yesman's visuals, motion, and screen layout.
+Product rules and the decision engine live in [BRIEF.md](BRIEF.md); do not
+duplicate this file there.
 
 ---
 
 ## 1. Core Philosophy
 
-- **Absolute Darkness:** The canvas is pure black. There is no "dark mode" or "light mode"; the app lives in a lightless void.
-- **Form Follows Data:** No decorative elements. If a pixel emits light, it must carry meaning (a probability, a semantic state, or a user input).
-- **Silent Authority:** The tone is terminal-like but visually organic. We use typography and light to convey certainty, avoiding humanizing elements like emojis, avatars, or chat bubbles.
-- **Glass, Not Plastic:** Elements are not colored blocks. They are transparent, refractive glass layers illuminated by underlying glows.
+- **Absolute Darkness:** The canvas is pure black. There is no "dark mode" or
+  "light mode"; the app lives in a lightless void.
+- **Form Follows Data:** If a pixel emits light, it carries meaning: a
+  probability, a semantic state, or a user input. The gold liquid is the only
+  ornament, and it always reflects the current state.
+- **Silent Authority:** The tone is terminal-like but visually organic.
+  Typography and light carry certainty; no emojis, avatars, or chat bubbles.
+- **Glass, Not Plastic:** Elements are transparent, refractive glass layers
+  illuminated by the state light, never coloured blocks.
 
 ---
 
 ## 2. The Centerpiece: The Liquid Glass Bulb
 
-The visual anchor of the entire application is the **Liquid Glass Bulb**. It replaces traditional loading spinners or illustrations. It sits in the center of the screen, acting as the app's "brain."
+The bulb is rendered as gold light, not as an illustration: five slow, blurred
+radial blobs plus a field of drifting particles on the black canvas. Together
+they read as a thick glass bulb full of liquid light.
 
-- **Material:** Rendered to look like a thick, hollow piece of extruded glass (high specular highlights, dark inner shadows, transparent core).
-- **Idle State:** A barely-there glass silhouette resting on the black canvas, emitting a faint, breathing tint (`#33B5FF` at 20%).
-- **Thinking State (Asking):** Light begins to pool and swirl inside the glass bulb. The refraction intensifies as if fluid light is being pumped into it.
-- **Answer State (Resolved):** The bulb violently floods with the verdict color, casting a radial bloom onto the surrounding glass fields.
-  - **Yes:** Floods with absolute, piercing Green (`#30D158`).
-  - **No:** Floods with stark, warning Red (`#FF453A`).
-  - **Maybe:** Fills with a cautious, steady Yellow (`#FFD60A`).
+- **Idle:** deep saffron and harvest orange, breathing slowly.
+- **Asking:** the gold brightens and moves faster, heating toward sunbeam
+  yellow; a thin gold arc loops around the submit button.
+- **Answer:** the liquid floods with the verdict colour and blooms outward:
+  green `#30D158` (yes), red `#FF453A` (no), gold `#FFDD00` (maybe).
+- **Oracle:** the light turns pink (`#FF6FB0` → `#FF3D92`, edge `#FFC4E4`).
+- **Sub-screens:** the liquid is hidden; the canvas goes pure black and every
+  surface is neutral white glass.
+- **Focus:** particles drop to 45% opacity while a field is focused and to 70%
+  behind an answer.
 
 ---
 
 ## 3. Color Palette
 
-Color is exclusively used to indicate a state or an answer. The UI itself is monochromatic.
+Colour indicates a state or an answer; the surfaces themselves are monochrome
+white glass.
 
-| Role | Hex | Usage |
+| Role | Value | Usage |
 | :--- | :--- | :--- |
-| **Canvas** | `#000000` | Pure Black background everywhere. No exceptions. |
-| **Text Primary** | `FFFFFF` (92%) | Questions, titles, input text, active rows. |
-| **Text Secondary** | `FFFFFF` (55%) | Situation text, hints, inactive states. |
-| **Text Tertiary** | `FFFFFF` (32%) | Captions, timestamps. |
-| **Glass Divider**| `FFFFFF` (8%) | Row separators, empty bar tracks. |
-| **Yes** | `#30D158` | Verdict word, positive bars, bulb core bloom. |
-| **No** | `#FF453A` | Verdict word, negative bars, bulb core bloom. |
-| **Maybe** | `#FFD60A` | Verdict word, neutral bars, bulb core bloom. |
-| **Idle Tint** | `#33B5FF` (20-35%) | Glass edge reflections, idle bulb core. |
-| **Oracle Tint**| `#B14DFF` | Magic-ball mode glass edges and core. |
+| **Canvas** | `#000000` | Every background, no exceptions. |
+| **Text Primary** | white 92% | Questions, titles, input text, active rows. |
+| **Text Secondary** | white 55% | Situation text, hints, inactive states. |
+| **Text Tertiary** | white 32% | Captions, timestamps. |
+| **Glass Divider** | white 8% | Row separators, empty bar tracks. |
+| **Yes** | `#30D158` | Verdict word, positive bars, light bloom. |
+| **No** | `#FF453A` | Verdict word, negative bars, light bloom. |
+| **Maybe** | `#FFDD00` | Verdict word, neutral bars, light bloom. |
+| **Idle gold** | `#FF7B00` → `#FFEA00` | Bulb light, glass tint, glow (22–65%). |
+| **Oracle pink** | `#FF6FB0` / `#FF3D92` | Oracle bulb light and glass tint. |
+| **Neutral glass** | white 2.5–18% | Sub-screens and neutral surfaces. |
+
+The gold ramp, in code: harvest orange `#FF7B00`, dark orange `#FF8800`, deep
+saffron `#FF9500`, amber glow `#FFA200`, orange `#FFAA00`, amber flame
+`#FFB700`, school-bus yellow `#FFC300`, bright amber `#FFD000`, bright gold
+`#FFDD00`, sunbeam yellow `#FFEA00`.
 
 ---
 
-## 4. The Liquid Glass Recipe
+## 4. The Glass Recipe
 
-UI components (cards, text fields, buttons) do not use flat background colors. They are constructed using a strict "Glass Recipe" relying on low-opacity white fills and sharp, high-contrast borders to simulate edge-lighting on glass.
+UI components (cards, text fields, buttons) do not use flat background colours.
+They are built with low-opacity white fills and sharp, high-contrast borders
+that simulate edge-lit glass.
 
 | Component State | Fill (White) | Top Highlight | Top Stroke | Bottom Stroke |
 | :--- | :--- | :--- | :--- | :--- |
@@ -56,74 +77,120 @@ UI components (cards, text fields, buttons) do not use flat background colors. T
 | **Surface / Card** | 4.5% | 12.0% | 22.0% | 6.0% |
 | **Button (Default)** | 6.5% | 18.0% | 28.0% | 8.0% |
 | **Focused Field** | 7.0% | 16.0% | 28.0% | 8.0% |
-| **Active Pill / Tab**| 12.0% | 18.0% | 32.0% | 10.0% |
+| **Active Pill / Tab** | 12.0% | 18.0% | 32.0% | 10.0% |
 
 *Rules for Glass:*
-- A radial tint (borrowed from the Bulb's current state) softly bleeds from the top edge of focused fields.
-- **Never** use colored fills, colored gradients, or drop shadows (they are invisible on black anyway).
+
+- A radial tint of the current state bleeds from the top edge of the surface.
+- Gradients are white-to-clear only; never coloured fills or coloured gradients.
+- No drop shadows except the soft state-coloured glow (`orbGlow`) on focused
+  fields and primary buttons.
 
 ---
 
 ## 5. Typography
 
-A tension between beautiful, airy humanism (SF Pro) and cold, calculated machine logic (SF Mono).
+A tension between airy humanism (SF Pro) and cold, calculated machine logic
+(SF Mono).
 
 | Element | Font | Size | Weight | Tracking | Opacity |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Answer Word** | SF Pro Display | 92pt | Bold | -2 | 100% (Colour) |
-| **Ask Input** | SF Pro Display | 92pt | Medium | -2 | 92% White |
-| **Situation Input**| SF Pro Display | 60pt | Regular| -1 | 92% White |
-| **Oracle Phrase**| SF Pro Display | 46pt | Medium | 0 | 100% White |
-| **Screen Title** | SF Pro Display | 28pt | Semibold| -0.5 | 92% White |
-| **Field/Row Text** | SF Pro Text | 17pt | Regular| 0 | 92% White |
-| **Buttons** | SF Pro Text | 15pt | Medium | 0 | 92% White |
-| **Probability** | **SF Mono** | 13pt | Bold | 0 | 40% White |
-| **Mode Pill** | SF Pro Text | 13pt | Medium | 0 | 92% White |
-| **Captions** | SF Pro Text / Mono | 11pt | Regular| 0 | 32% White |
+| **Answer Word** | SF Pro | 92pt | Regular | -2 | 100% (colour); maybe 55% |
+| **Oracle Phrase** | SF Pro | 46pt | Medium | 0 | 92% White |
+| **Situation / Question** | SF Pro | 17pt | Regular | 0 | 92% White |
+| **Screen Title** | SF Pro | 28pt | Regular | -0.5 | 92% White |
+| **Rows / Menu / Buttons** | SF Pro | 14–15pt | Regular–Medium | 0 | 55–92% White |
+| **Probability** | **SF Mono** | 13pt | Regular | 0 | 40% White |
+| **Mode Pill** | SF Pro | 13pt | Medium | 0 | 92% / 55% White |
+| **Captions, Time, Quota** | SF Mono | 11–13pt | Regular | 0 | 32% White |
 
-*Note: All answer words (yes, no, maybe) and inputs are styled strictly in lowercase.*
+Answer words are lowercase. Inputs keep whatever the user types, in any
+language.
 
 ---
 
 ## 6. Space and Geometry
 
-The layout is built on an **8pt grid** to ensure mathematical rhythm. Shapes are highly rounded, mimicking the surface tension of a liquid drop.
+The layout is built on an **8pt grid**. Shapes are highly rounded, mimicking
+the surface tension of a liquid drop.
 
 - **Outer Margins:** 24pt
 - **Inner Padding (Cards/Fields):** 20pt
 - **Gap between Fields:** 12pt
+- **Field Heights:** 92pt situation, 60pt question
 - **Corner Radii:**
-  - `14pt`: Pill segments (Ask / Oracle / Custom)
+  - `14pt`: Pill segments (Ask / Oracle)
   - `18pt`: Pill container
   - `20pt`: Standard rows
-  - `22pt`: Small buttons, top-left Menu button
-  - `24pt`: Primary buttons, Glass popovers
-  - `28pt`: Input fields, merged Answer card
+  - `22pt`: Small buttons, top-left menu button
+  - `24pt`: Primary buttons, glass popovers
+  - `28pt`: Input fields, merged answer card
 
 ---
 
-## 7. Motion & Interaction
+## 7. Motion and Interaction
 
-Animation is strictly functional. Because yesman gives cold, calculated answers, the UI must feel incredibly precise. No playful physics, no bouncing.
+Animation is strictly functional. yesman gives cold, calculated answers, so the
+UI must feel precise. No playful physics, no bouncing.
 
-- **Answer Reveal:** The word fades in and scales from `0.98` to `1.0` over `300ms` (Ease Out). The Liquid Glass Bulb floods with color instantly, then the color slowly pulses.
-- **Button Press:** Immediate, rigid scale down to `0.97` over `120ms`. No spring effects.
-- **Mode Switching:** The pill indicator glides over `280ms`.
-- **Merging Fields (Asking State):** When submitted, the 'Situation' and 'Question' glass fields seamlessly merge into a single card at the bottom of the screen. A 2pt white laser line travels across the bottom edge to indicate network activity.
-- **Haptics:** Crucial. A soft `impactLight` on typing/focus. A distinct, heavy `impactRigid` when the Answer lands, synchronizing exactly with the Bulb's color flood.
+- **Answer Reveal:** the word fades in and scales from `0.98` to `1.0` over
+  `300ms` (ease out). The bulb floods with colour instantly, then breathes.
+- **Asking:** the situation and question fields merge into one card; a gold arc
+  loops around the submit button every `900ms`. No spinner.
+- **Button Press:** rigid scale down to `0.97` over `120ms`. No spring.
+- **Mode Switching:** the pill indicator glides over `280ms`.
+- **Menu:** the popover scales in from its corner over `200ms`.
+- **Bulb:** continuous and very slow, drawn at 30fps with `TimelineView`.
+- **Haptics:** light impact on focus and press; selection on mode switch;
+  rigid impact when the answer lands.
 
 ---
 
 ## 8. Iconography
 
-Only standard Apple **SF Symbols**. They must be rendered cleanly with standard weights, no custom vectors.
+Only standard Apple **SF Symbols**, rendered with standard weights, no custom
+vectors.
 
 - `clock.arrow.circlepath` — History
 - `bag` — Store
 - `gearshape` — Settings
 - `info.circle` — About
-- `arrow.up` — Submit Question
+- `arrow.up` — Submit
 - `plus` — Add more context (Maybe state)
 - `arrow.turn.up.left` — Ask another
-- `number.circle` — Quota remaining
-- *Menu Button:* Custom drawn. Three `14x1.5pt` lines that snap precisely into an `X` on tap.
+- `arrow.clockwise` — Restore purchase
+- `hand.tap` — Haptics
+- `number.circle` — Questions left
+- *Menu button:* custom drawn. Three `14×1.5pt` white lines that snap into an
+  `X` on tap, inside a 44×44pt glass circle.
+
+---
+
+## 9. Screens
+
+1. **Ask — empty.** Menu button (top left), Ask/Oracle pill (top centre), two
+   neutral glass fields: *What's up?* (92pt, multi-line) and *Ask me* (60pt,
+   single line) with a circular submit button inside. No other chrome.
+2. **Ask — focused.** The focused field lifts (7% fill, stronger stroke, soft
+   glow); the other drops to 3%; the pill dims to 60%; particles dim to 45%.
+3. **Asking.** The two fields merge into one card; the submit button shows the
+   looping gold arc. No spinner, no laser line.
+4. **Answered.** Word (92pt) in the band colour, probability under it, three
+   60×4pt bars at 40% of the band colour, **Ask another**. The situation and
+   question stay on a merged card at the bottom; tapping it resets.
+5. **Maybe.** The same, word at 55% opacity, one line of guidance — *add a
+   detail or two and I'll recompute* — and **Add more context**.
+6. **Oracle.** Pink-tinted bulb; one lowercase phrase at 46pt in 92% white, its
+   probability under it, no bars, **Ask another**. The situation field reads
+   *The dilemma in play…*.
+7. **Not a decision.** One line of error text at 13pt in 55% white, no number;
+   the fields stay editable (`fits < 0.4`).
+8. **Menu.** A 220pt glass popover under the menu button: History · Store ·
+   Settings · About, each with an SF Symbol.
+9. **History.** Flat list, newest first. Question (two lines), relative time,
+   the word in its band colour, the probability. Tap opens the session; Clear
+   empties the log.
+10. **Store.** *10,000 questions · €4.99*, Purchase, Restore purchase, and the
+    footer *Single unlock. No subscription, no advertising, no analytics.*
+11. **Settings.** Haptics toggle, questions left.
+12. **About.** Logo mark + wordmark, one paragraph, version.
