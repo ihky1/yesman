@@ -315,7 +315,6 @@ yesman/
 │   └── Assets.xcassets/        # app icon, launch background
 ├── eval/                       # probe.py, skill_check.py + results (gitignored)
 ├── figma-design/               # cloned Figma Make prototype (gitignored)
-├── PLAN.md                     # decision log
 └── BRIEF.md                    # this file
 ```
 
