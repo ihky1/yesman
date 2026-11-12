@@ -10,6 +10,8 @@ struct ModePill: View {
     var isFieldFocused: Bool
     var tint: OrbTint
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         HStack(spacing: 0) {
             ForEach(AppMode.allCases, id: \.self) { item in
@@ -37,7 +39,7 @@ struct ModePill: View {
         .frame(height: 36)
         .glass(.surface, radius: 18, tint: tint)
         .opacity(isFieldFocused ? 0.6 : 1)
-        .animation(.easeOut(duration: 0.28), value: mode)
+        .animation(reduceMotion ? .easeInOut(duration: 0.15) : .easeOut(duration: 0.28), value: mode)
     }
 }
 

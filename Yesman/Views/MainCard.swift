@@ -137,6 +137,7 @@ struct SubmitButton: View {
     var action: () -> Void
 
     @State private var spin: Double = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
@@ -145,8 +146,9 @@ struct SubmitButton: View {
                     .trim(from: 0.08, to: 0.34)
                     .stroke(tint.edge, style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
                     .frame(width: 44, height: 44)
-                    .rotationEffect(.degrees(spin))
+                    .rotationEffect(.degrees(reduceMotion ? 45 : spin))
                     .onAppear {
+                        guard !reduceMotion else { return }
                         spin = 0
                         withAnimation(.linear(duration: 0.9).repeatForever(autoreverses: false)) {
                             spin = 360

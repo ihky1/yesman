@@ -143,6 +143,9 @@ UI must feel precise. No playful physics, no bouncing.
 - **Bulb:** continuous and very slow, drawn at 30fps with `TimelineView`.
 - **Haptics:** light impact on focus and press; selection on mode switch;
   rigid impact when the answer lands.
+- **Reduce Motion:** the bulb freezes (the colour flood on an answer still
+  happens), the loading arc becomes static, and the mode switch cross-fades
+  instead of moving.
 
 ---
 
