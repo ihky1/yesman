@@ -10,6 +10,15 @@ struct AnswerView: View {
         return Palette.band(session.band)
     }
 
+    private var whyRows: [BarDisplay] {
+        Taxonomy.displayBars(kind: session.kind, names: session.barNames, values: session.bars)
+    }
+
+    private var topic: String? {
+        guard session.oraclePhrase == nil, let kind = session.kind else { return nil }
+        return Taxonomy.kindLabels[kind]
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             if let phrase = session.oraclePhrase {
@@ -25,6 +34,8 @@ struct AnswerView: View {
                     .tracking(-2)
                     .foregroundStyle(color)
                     .opacity(session.word == "maybe" ? 0.55 : 1)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
             }
 
             Text(String(format: "%.2f", session.probability))
@@ -32,28 +43,15 @@ struct AnswerView: View {
                 .foregroundStyle(.white.opacity(0.4))
                 .padding(.top, 8)
 
-            if session.oraclePhrase == nil {
-                HStack(spacing: 8) {
-                    ForEach(Array(session.bars.prefix(3).enumerated()), id: \.offset) { _, value in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(.white.opacity(0.04))
-                            GeometryReader { geometry in
-                                Capsule()
-                                    .fill(color.opacity(0.4))
-                                    .frame(width: geometry.size.width * min(max(value, 0), 1))
-                            }
-                        }
-                        .frame(width: 60, height: 4)
-                    }
-                }
-                .padding(.top, 10)
+            if session.oraclePhrase == nil, !whyRows.isEmpty {
+                whyBlock
             }
 
             if session.word == "maybe" {
                 Text("add a detail or two and I'll recompute")
                     .font(.system(size: 13))
                     .foregroundStyle(.white.opacity(0.55))
-                    .padding(.top, 32)
+                    .padding(.top, 24)
 
                 Button(action: onAddContext) {
                     HStack(spacing: 6) {
@@ -86,10 +84,63 @@ struct AnswerView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressScale())
-                .padding(.top, 40)
+                .padding(.top, 28)
             }
         }
         .frame(maxWidth: .infinity)
         .transition(.opacity.combined(with: .scale(scale: 0.98)))
+    }
+
+    private var whyBlock: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Rectangle()
+                .fill(.white.opacity(0.08))
+                .frame(height: 1)
+
+            HStack(alignment: .firstTextBaseline) {
+                if let topic {
+                    Text(topic)
+                        .font(.system(size: 13))
+                        .foregroundStyle(.white.opacity(0.55))
+                }
+                Spacer(minLength: 8)
+                Text("WHY")
+                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .tracking(1)
+                    .foregroundStyle(.white.opacity(0.32))
+                    .accessibilityHidden(true)
+            }
+
+            VStack(spacing: 10) {
+                ForEach(whyRows) { row in
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Text(row.label)
+                                .font(.system(size: 13))
+                                .foregroundStyle(.white.opacity(0.55))
+                                .lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 8)
+                            Text(row.valueText)
+                                .font(.system(size: 11, design: .monospaced))
+                                .foregroundStyle(.white.opacity(0.32))
+                        }
+
+                        GeometryReader { geometry in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(.white.opacity(0.08))
+                                Capsule()
+                                    .fill(.white.opacity(0.40))
+                                    .frame(width: geometry.size.width * min(max(row.value, 0), 1))
+                            }
+                        }
+                        .frame(height: 4)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(row.label) \(row.valueText)")
+                }
+            }
+        }
+        .padding(.top, 20)
     }
 }

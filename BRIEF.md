@@ -149,13 +149,15 @@ Moving*.
 
 | `verdict` | Word | Behaviour |
 |---|---|---|
-| > 0.6 | **yes** | number + three bars |
-| < 0.4 | **no** | number + three bars |
-| 0.4 – 0.6 | **maybe** | the world "maybe" at 55% opacity, one line of guidance, **Add more context** |
+| > 0.6 | **yes** | number + labeled why block |
+| < 0.4 | **no** | number + labeled why block |
+| 0.4 – 0.6 | **maybe** | the word "maybe" at 55% opacity, one line of guidance, **Add more context** |
 | `fits` < 0.4 | — | "This doesn't look like a decision I can weigh." No number |
 
-Bars are context, not a formula. If they contradict the verdict, they are shown
-as they are — that is the "why" without a word.
+Bars are context, not a formula. Each check is a row with a static taxonomy
+label, a full-width neutral bar and the model's probability; the topic sits
+above the block, the verdict word stays the hero. If the bars contradict the
+verdict, they are shown as they are — that is the "why" without a word.
 
 ### 5.5 Manual topic override (planned, not built)
 
@@ -258,7 +260,7 @@ language wins.
 ## 8. Screens
 
 The screen inventory and layout live in
-[`design-language.md` §9](design-language.md#9-screens). The main screen is one
+[`design-language.md` §10](design-language.md#10-screens). The main screen is one
 card shared by Ask and Oracle; History, Store, Settings, and About are
 sub-screens behind the menu.
 

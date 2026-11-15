@@ -8,6 +8,7 @@ struct Session: Identifiable, Codable, Equatable {
     var word: String            // yes | no | maybe
     var probability: Double
     var bars: [Double]          // 0...1, three values
+    var barNames: [String]?     // stable keys for labels; nil on old sessions
     var oraclePhrase: String?
     var mode: String            // Ask | Oracle
     var kind: String?

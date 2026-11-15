@@ -4,7 +4,7 @@ struct AskResult {
     let kind: String
     let verdict: Double
     let fits: Double
-    let bars: [(name: String, value: Double)]
+    let bars: [BarDisplay]
     var band: Band { Band(verdict: verdict) }
 }
 
@@ -95,7 +95,11 @@ struct SystemOneClient {
             throw SystemOneError.malformed("no verdict")
         }
         let bars = (Taxonomy.bars[kind] ?? []).map { bar in
-            (bar.name, decoded.answers["\(kind)_\(bar.name)"]?.noul ?? 0)
+            BarDisplay(
+                name: bar.name,
+                label: bar.label,
+                value: decoded.answers["\(kind)_\(bar.name)"]?.noul ?? 0
+            )
         }
         return AskResult(
             kind: kind,

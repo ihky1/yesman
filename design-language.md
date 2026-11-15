@@ -169,7 +169,28 @@ vectors.
 
 ---
 
-## 9. Screens
+## 9. The WHY block
+
+Every Ask answer carries the three checks as labeled rows between the number
+and the actions. The verdict word stays the hero; the block is the evidence.
+
+- Divider: 1pt white 8% between the probability and the block.
+- Header: topic label (13pt, white 55%) on the left, `WHY` (11pt mono, uppercase,
+  tracking 1, white 32%) on the right.
+- Rows in taxonomy order, never sorted:
+  - label: SF Pro 13pt, white 55%, up to 2 lines;
+  - bar: full card width, 4pt high, white 8% track, white 40% fill;
+  - value: SF Mono 11pt, white 32%, two decimals, right-aligned.
+- Bars are neutral. The band colour stays on the word and the bulb bloom.
+- VoiceOver reads each row as one element: *Will you still use it in a month?
+  0.48*. The bar itself is not focusable.
+- No animation is required; with Reduce Motion the final state renders
+  immediately.
+- The block must fit an iPhone SE without clipping.
+
+---
+
+## 10. Screens
 
 1. **Ask — empty.** Menu button (top left), Ask/Oracle pill (top centre), two
    neutral glass fields: *What's up?* (92pt, multi-line) and *Ask me* (60pt,
@@ -178,9 +199,9 @@ vectors.
    glow); the other drops to 3%; the pill dims to 60%; particles dim to 45%.
 3. **Asking.** The two fields merge into one card; the submit button shows the
    looping gold arc. No spinner, no laser line.
-4. **Answered.** Word (92pt) in the band colour, probability under it, three
-   60×4pt bars at 40% of the band colour, **Ask another**. The situation and
-   question stay on a merged card at the bottom; tapping it resets.
+4. **Answered.** Word (92pt) in the band colour, probability under it, the
+   labeled WHY block, **Ask another**. The situation and question stay on a
+   merged card at the bottom; tapping it resets.
 5. **Maybe.** The same, word at 55% opacity, one line of guidance — *add a
    detail or two and I'll recompute* — and **Add more context**.
 6. **Oracle.** Pink-tinted bulb; one lowercase phrase at 46pt in 92% white, its

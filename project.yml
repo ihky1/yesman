@@ -33,10 +33,26 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         MARKETING_VERSION: "0.1"
         CURRENT_PROJECT_VERSION: "1"
+  YesmanTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [YesmanTests]
+    dependencies:
+      - target: Yesman
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hlibkyba.yesman.tests
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   Yesman:
     build:
       targets:
         Yesman: all
+        YesmanTests: [test]
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - YesmanTests

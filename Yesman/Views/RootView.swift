@@ -164,7 +164,7 @@ struct RootView: View {
             .frame(height: 48)
             .padding(.bottom, 8)
 
-            Spacer(minLength: 120)
+            Spacer(minLength: 0)
 
             if let active, !isAsking {
                 AnswerView(
@@ -269,6 +269,7 @@ struct RootView: View {
                     word: result.band.rawValue,
                     probability: result.verdict,
                     bars: result.bars.map(\.value),
+                    barNames: result.bars.map(\.name),
                     oraclePhrase: nil,
                     mode: activeMode.rawValue,
                     kind: result.kind,
@@ -291,6 +292,7 @@ struct RootView: View {
                     word: result.probability >= 0.5 ? "yes" : "no",
                     probability: result.probability,
                     bars: [0, 0, 0],
+                    barNames: nil,
                     oraclePhrase: result.phrase,
                     mode: activeMode.rawValue,
                     kind: nil,
