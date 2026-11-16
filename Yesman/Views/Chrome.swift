@@ -114,6 +114,13 @@ struct MenuPopover: View {
         .padding(.vertical, 4)
         .frame(width: 220)
         .glass(.focused, radius: 24, tint: tint)
+        .background {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(.black)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
         .transition(.scale(scale: 0.95, anchor: .topLeading).combined(with: .opacity))
     }
 }

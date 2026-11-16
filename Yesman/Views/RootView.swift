@@ -71,9 +71,12 @@ struct RootView: View {
         }
         .overlay {
             if menuOpen {
-                Color.clear
+                Color.black.opacity(0.55)
+                    .ignoresSafeArea()
                     .contentShape(Rectangle())
                     .onTapGesture { withAnimation(.easeOut(duration: 0.2)) { menuOpen = false } }
+                    .transition(.opacity)
+                    .accessibilityHidden(true)
             }
         }
         .overlay(alignment: .topLeading) {

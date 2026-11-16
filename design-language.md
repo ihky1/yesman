@@ -209,8 +209,11 @@ and the actions. The verdict word stays the hero; the block is the evidence.
    *The dilemma in play…*.
 7. **Not a decision.** One line of error text at 13pt in 55% white, no number;
    the fields stay editable (`fits < 0.4`).
-8. **Menu.** A 220pt glass popover under the menu button: History · Store ·
-   Settings · About, each with an SF Symbol.
+8. **Menu.** A 220pt smoked-glass popover under the menu button: History ·
+   Store · Settings · About, each with an SF Symbol. The popover keeps the
+   focused glass edge but adds an opaque black backing so white text stays
+   readable over an answer. A black 55% full-screen scrim sits behind it,
+   catches outside taps, animates with the menu, and is hidden from VoiceOver.
 9. **History.** Flat list, newest first. Question (two lines), relative time,
    the word in its band colour, the probability. Tap opens the session; Clear
    empties the log.
