@@ -1,8 +1,7 @@
 # AGENTS.md — how to work in this repo
 
 Instructions for coding agents (and humans) working on yesman. The product and
-the engine are described in [`BRIEF.md`](BRIEF.md), the release plan in
-[`ROADMAP.md`](ROADMAP.md), and the visual system in
+the engine are described in [`BRIEF.md`](BRIEF.md), and the visual system in
 [`design-language.md`](design-language.md).
 
 ---
@@ -68,7 +67,7 @@ The smallest set of changes that resolves it. Out-of-scope notes go here too.
 Acceptance
 Testable statements — how a reviewer knows it is done.
 
-Ref: ROADMAP.md §…, issue #…
+Ref: BRIEF.md §…, issue #…
 EOF
 )"
 ```

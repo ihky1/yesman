@@ -24,6 +24,9 @@ eval/results/
 Yesman.xcodeproj/
 Yesman/Info.plist
 
+# Local planning notes
+ROADMAP.md
+
 # Figma design repo (separate clone, not tracked here)
 figma-design/
 
